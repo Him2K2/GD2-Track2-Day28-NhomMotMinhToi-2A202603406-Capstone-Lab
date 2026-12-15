@@ -1,0 +1,39 @@
+groups:
+  - name: day28-slo-recording
+    rules:
+      - record: day28:agent_chats:rate1h
+        expr: sum(increase(day28_agent_chats_total[1h]))
+      - record: day28:agent_availability:ratio_1h
+        expr: sum(increase(day28_agent_chats_total{outcome=~"done|approval_required"}[1h])) / clamp_min(sum(increase(day28_agent_chats_total[1h])), 1)
+      - record: day28:agent_latency_p95:5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[5m])))
+      - record: day28:agent_chats:count5m
+        expr: sum(increase(day28_agent_chat_seconds_count[5m]))
+
+  - name: day28-slo-alerts
+    rules:
+      - alert: AgentAvailabilityLow
+        expr: day28:agent_availability:ratio_1h < 0.99 and day28:agent_chats:rate1h >= 10
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "Tỷ lệ chat thành công 1h < 99% (có >= 10 chat/giờ)" }
+      - alert: AgentLatencyHigh
+        expr: day28:agent_latency_p95:5m > 20 and day28:agent_chats:count5m >= 5
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "p95 độ trễ chat > 20 s (có >= 5 chat trong 5 phút)" }
+      # Độ tươi dùng NHỊP TIM của bước bronze (Airflow gọi mỗi phút), KHÔNG dùng "từ lần publish cuối" (nhàn rỗi sẽ báo sai)
+      - alert: PipelineStalled
+        expr: (time() - max(day28_pipeline_bronze_heartbeat_seconds) > 900) or absent(day28_pipeline_bronze_heartbeat_seconds)
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "Bước bronze không chạy xong lần nào trong 15 phút (hoặc pipeline mất)" }
+      - alert: PipelineErrors
+        expr: sum(increase(day28_pipeline_steps_total{outcome=~"error|failed"}[10m])) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "Có bước pipeline lỗi/vi phạm contract trong 10 phút" }
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "Target {{ $labels.job }} không scrape được" }

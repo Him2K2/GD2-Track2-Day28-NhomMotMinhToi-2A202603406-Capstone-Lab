@@ -1,0 +1,42 @@
+# Tiến độ (cập nhật 2026-12-15 ~17:45)
+
+Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence + commit + push) mới sang CP sau.
+
+## Trạng thái từng CP
+
+| CP | Code | Đã chạy & kiểm | Evidence |
+|---|---|---|---|
+| CP1 Core | xong | **chưa** (mới chạy được 1 phần trước khi Docker bị reset) | chưa |
+| CP2 Dữ liệu + CDC | xong (datagen đã chạy thử: xác định) | chưa | chưa |
+| CP3 Lakehouse + Airflow | xong | chưa | chưa |
+| CP4 MCP + A2A | xong | chưa | chưa |
+| CP5 Agent | xong (agent-api, sandbox) | chưa | chưa |
+| CP6 Quan sát | đang viết (Prometheus/SLO/Grafana/Langfuse trong compose; thiếu biến bí mật CP6 trong `.env.example` + `init-env.sh`) | chưa | chưa |
+| CP7 | chưa | | |
+
+## Việc tiếp theo (CP1)
+
+1. Docker Desktop đang chạy, `docker version` OK.
+2. Kéo image CP1 (~1,4 GB, mạng ~2 MB/s ≈ 15 phút): `bash scripts/pull.sh cp1`
+3. `bash scripts/up.sh cp1` (lần đầu LiteLLM chạy migration DB, ~2–4 phút)
+4. `bash scripts/verify-cp1.sh` -> `evidence/cp1-core.txt` (phải `FAIL=0`)
+5. `bash scripts/stop.sh`, quét bí mật, commit, push.
+
+## Sự cố đã gặp (dùng cho báo cáo, mục "Lỗi thật đã gặp")
+
+1. **MinIO ngừng phát hành image** (`minio/minio`, `quay.io/minio/minio` đều không kéo được) -> dùng fork `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` (có sẵn `mc`).
+2. **TEI chết im lặng (exit 0)** khi khởi động: mặc định 12 tokenization worker (1/CPU) vượt `mem_limit` 1 GiB -> `--tokenization-workers 2`.
+3. **Git Bash đổi đường dẫn** `/models` thành `C:/Program Files/Git/models` khi gọi `docker compose run` -> `MSYS_NO_PATHCONV=1` trong `scripts/lib.sh`.
+4. **LiteLLM P1001 lặp lại** (Prisma không tới được Postgres) khi máy quá tải lúc khởi động -> `connect_timeout=60` trong `DATABASE_URL`; một lần restart giữa migration làm kẹt `_prisma_migrations` (P3009) -> tạo lại DB `litellm` rỗng.
+5. **`.env` tạo trên Windows có CRLF** nên script không nhận biến trống; regex tên biến bỏ sót chữ số (`A2A_TOKEN`) -> viết lại `init-env.sh` theo danh sách tên trong `.env.example`.
+6. **Docker Desktop sập do hết RAM** (máy còn ~0,8 GB) -> `.wslconfig` `memory=4GB swap=8GB`.
+7. Khởi động lại Docker Desktop để lại tiến trình `com.docker.build` cũ -> lỗi "com.docker.build: exit status 1"; bấm "Reset to factory defaults" làm **mất toàn bộ image/volume** -> phải kéo lại. Cách đúng: tắt hết `com.docker.*` rồi mở lại.
+8. **DNS Wi-Fi không phân giải `ghcr.io`** (LiteLLM, TEI không kéo được) -> đổi DNS sang 8.8.8.8 / 1.1.1.1.
+
+## Khác biệt so với đặc tả (ghi vào báo cáo)
+
+- Embedding: TEI CPU (`text-embeddings-inference:cpu-1.8`) thay `vllm-embedding` để tiết kiệm ~3 GiB RAM; cùng alias `embed`, 384 chiều, OpenAI `/v1/embeddings`.
+- Airflow: MỘT container chạy cả scheduler và webserver (RAM).
+- ClickHouse hạ `mem_limit` xuống 1,2 GiB.
+- Sandbox: runc + cờ cứng hóa (Windows không có gVisor).
+- Máy không có `make`: chạy trực tiếp `bash scripts/<lệnh>.sh` (Makefile chỉ bọc lại).

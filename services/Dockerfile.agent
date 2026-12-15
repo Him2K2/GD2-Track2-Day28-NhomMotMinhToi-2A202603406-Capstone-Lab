@@ -1,0 +1,10 @@
+# agent-api và sandbox-runner: image nền + LangChain/LangGraph/Langfuse/Docker SDK
+FROM vin-day28/svc-base:1
+USER root
+COPY requirements-agent.txt .
+RUN pip install -r requirements-agent.txt && pip freeze > /app/pip-freeze.txt
+COPY common ./common
+COPY agent_api ./agent_api
+COPY sandbox_runner ./sandbox_runner
+RUN touch agent_api/__init__.py sandbox_runner/__init__.py
+USER 10001

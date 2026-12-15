@@ -10,6 +10,8 @@ profiles_for() {
     cp1|core) echo "--profile llm" ;;
     cp2|cdc)  echo "--profile cdc" ;;
     cp3|lake) echo "--profile cdc --profile lake --profile llm" ;;
+    cp4|tools) echo "--profile serve --profile llm --profile tools" ;;
+    cp5|agent) echo "--profile serve --profile llm --profile tools --profile agent" ;;
     *) echo "unknown stage: $1" >&2; return 1 ;;
   esac
 }
