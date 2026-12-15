@@ -1,0 +1,132 @@
+# CP4 · Gateway, MCP, A2A — bằng chứng
+Thời điểm: 2026-12-15T13:12:56Z
+Phiên bản thư viện (image svc-base):
+a2a-sdk==0.3.26
+mcp==1.30.0
+PyJWT==2.15.1
+
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:12:58+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+## 1. tools/list (JWT analyst)
+mcp-data: ['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage']
+mcp-knowledge: ['search_documents', 'get_document']
+mcp-actions: ['create_credit_request']
+tổng 8 công cụ
+[PASS] đủ 8 công cụ bắt buộc
+
+## 2. JWT: thiếu / sai / alg=none / hết hạn -> 401 ở lớp HTTP
+/usr/local/lib/python3.12/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 27 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+{'không token': 401, 'alg=none': 401, 'hết hạn': 401, 'sai chữ ký': 401}
+[PASS] mọi token không hợp lệ bị 401
+
+## 3. Ma trận quyền gọi MCP TRỰC TIẾP (không qua backend)
+viewer   read_erp               -> TỪ CHỐI | "Error executing tool read_erp: 403 TỪ CHỐI: vai trò 'viewer' không được dùng công cụ read_erp"
+viewer   read_crm               -> cho phép | {"source": "crm.accounts", "count": 1, "rows": [{"id": "C-1001", "display_name": "Công ty TNHH Giải pháp văn phòng Trường Phong", "region": "Hà Nội", "segment":
+viewer   query_gold             -> cho phép | {"view": "account_facts", "row": {"account_id": "C-1001", "display_name": "Công ty TNHH Giải pháp văn phòng Trường Phong", "region": "Hà Nội", "segment": "sme",
+viewer   create_credit_request  -> TỪ CHỐI | "Error executing tool create_credit_request: 403 TỪ CHỐI: vai trò 'viewer' không được dùng công cụ create_credit_request"
+analyst  read_erp               -> cho phép | {"source": "erp.orders", "count": 3, "rows": [{"id": "O-101892", "account_id": "C-1001", "amount_vnd": 40000000, "status": "confirmed", "updated_at": "2026-11-0
+research read_crm               -> TỪ CHỐI | "Error executing tool read_crm: 403 TỪ CHỐI: vai trò 'research' không được dùng công cụ read_crm"
+research search_documents       -> cho phép | {"query": "trần hạn mức", "role_filter": ["viewer", "analyst"], "hits": [{"doc_id": "DOC-CREDIT-02", "title": "Trần hạn mức tín dụng theo phân khúc", "category"
+[PASS] ma trận quyền đúng ở MCP trực tiếp (viewer bị từ chối read_erp, create_credit_request)
+
+## 4. create_credit_request idempotent (cùng key 2 lần -> 1 dòng)
+lần 1: {'request_id': 'R-4910817206', 'status': 'submitted', 'created': True, 'idempotent_replay': False}
+lần 2: {'request_id': 'R-4910817206', 'status': 'submitted', 'created': False, 'idempotent_replay': True}
+số dòng với key này: 1
+[PASS] cùng request_id, đúng 1 dòng, lần 2 idempotent_replay=true
+vượt 5 tỷ: {'error': 'requested_vnd phải trong (0, 5000000000]'} | khách không tồn tại: {'error': 'tài khoản C-999999 không tồn tại'}
+[PASS] kiểm tra tham số (>5 tỷ, khách lạ) trả lỗi
+
+## 5. LiteLLM /mcp chuyển tiếp JWT người dùng
+tools qua gateway: ['mcp_data-describe_dataset', 'mcp_data-read_crm', 'mcp_data-read_erp', 'mcp_data-query_gold', 'mcp_data-get_lineage']
+viewer read_crm qua gateway: {'source': 'crm.accounts', 'count': 1, 'rows': [{'id': 'C-1001', 'display_name': 'Công ty TNHH Giải pháp văn phòng Trường Phong', 'region': 'Hà Nội', 'segment':
+viewer read_erp qua gateway: Error executing tool read_erp: 403 TỪ CHỐI: vai trò 'viewer' không được dùng công cụ read_erp isError= True
+[PASS] gateway /mcp chuyển tiếp JWT: MCP server tự kiểm và từ chối viewer
+
+## 6. A2A research-agent
+agent card (không token): 200 {'name': 'vin-day28 research agent', 'url': 'http://research-agent:8000/', 'version': '1.0.0'} ['policy-research']
+[PASS] agent card công khai
+gửi tác vụ không token: 401
+[PASS] gửi tác vụ cần token (401)
+trạng thái: completed | các bước: ['Đang tìm tài liệu', 'Tìm thấy 4 tài liệu']
+answer: Trần hạn mức tín dụng tối đa theo từng phân khúc khách hàng được quy định như sau: phân khúc SME tối đa 400.000.000 VND (400 triệu); phân khúc Mid tối đa 2.000.000.000 VND (2 tỷ); phân khúc Enterprise tối đa 10.000.000.000 VND (10 tỷ) [DOC-CREDIT-02]. Mọi hạn mức vượt trần sẽ bị coi là vi phạm hợp đồng dữ liệu và không được công bố lên tầng Gold.
+sources: ["DOC-CREDIT-02", "DOC-CREDIT-01", "DOC-CREDIT-05", "DOC-VENDOR-07"]
+[PASS] A2A completed, trích DOC-CREDIT-02, đúng trần, không tạo yêu cầu hạn mức
+
+== Tổng: PASS=9 FAIL=0
+
+## Metrics MCP (từ chối theo vai trò)
+day28_mcp_tool_calls_total{outcome="denied",server="mcp-data",tool="read_erp"} 3.0
+day28_mcp_tool_calls_total{outcome="ok",server="mcp-data",tool="read_crm"} 3.0
+day28_mcp_tool_calls_total{outcome="ok",server="mcp-data",tool="query_gold"} 2.0
+day28_mcp_tool_calls_total{outcome="ok",server="mcp-data",tool="read_erp"} 2.0
+day28_mcp_tool_calls_total{outcome="denied",server="mcp-data",tool="read_crm"} 2.0
+day28_mcp_tool_calls_created{outcome="denied",server="mcp-data",tool="read_erp"} 1.7973403256779602e+09
+day28_mcp_tool_calls_created{outcome="ok",server="mcp-data",tool="read_crm"} 1.7973403257203786e+09
+day28_mcp_tool_calls_created{outcome="ok",server="mcp-data",tool="query_gold"} 1.797340325864888e+09
+day28_mcp_tool_calls_created{outcome="ok",server="mcp-data",tool="read_erp"} 1.7973403272073143e+09
+day28_mcp_tool_calls_created{outcome="denied",server="mcp-data",tool="read_crm"} 1.7973403272906291e+09
+day28_mcp_tool_denied_total{role="viewer",server="mcp-data",tool="read_erp"} 3.0
+day28_mcp_tool_denied_total{role="research",server="mcp-data",tool="read_crm"} 2.0
+day28_mcp_tool_denied_created{role="viewer",server="mcp-data",tool="read_erp"} 1.7973403256774669e+09
+day28_mcp_tool_denied_created{role="research",server="mcp-data",tool="read_crm"} 1.797340327290616e+09
+day28_mcp_tool_calls_total{outcome="ok",server="mcp-knowledge",tool="search_documents"} 4.0
+day28_mcp_tool_calls_created{outcome="ok",server="mcp-knowledge",tool="search_documents"} 1.79734032733383e+09
+day28_mcp_tool_calls_total{outcome="denied",server="mcp-actions",tool="create_credit_request"} 2.0
+day28_mcp_tool_calls_total{outcome="ok",server="mcp-actions",tool="create_credit_request"} 8.0
+day28_mcp_tool_calls_created{outcome="denied",server="mcp-actions",tool="create_credit_request"} 1.7973403271469023e+09
+day28_mcp_tool_calls_created{outcome="ok",server="mcp-actions",tool="create_credit_request"} 1.7973403284623606e+09
+day28_mcp_tool_denied_total{role="viewer",server="mcp-actions",tool="create_credit_request"} 2.0
+day28_mcp_tool_denied_created{role="viewer",server="mcp-actions",tool="create_credit_request"} 1.7973403271464438e+09
+day28_credit_requests_total{result="created"} 2.0
+day28_credit_requests_total{result="replay"} 2.0
+day28_credit_requests_total{result="unknown_account"} 2.0
+day28_credit_requests_created{result="created"} 1.7973403285326836e+09
+day28_credit_requests_created{result="replay"} 1.7973403285997102e+09
+day28_credit_requests_created{result="unknown_account"} 1.797340328722336e+09
+day28_a2a_tasks_total{outcome="completed"} 2.0
+day28_a2a_tasks_created{outcome="completed"} 1.7973403348078346e+09
+
+## Container (docker stats)
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T20:13:08+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+NAME                         MEM USAGE / LIMIT     CPU %
+vin-day28-embedding-1        647.8MiB / 1GiB       1.10%
+vin-day28-litellm-1          1.049GiB / 1.172GiB   0.22%
+vin-day28-mcp-actions-1      52.53MiB / 384MiB     0.24%
+vin-day28-mcp-data-1         55.04MiB / 384MiB     0.26%
+vin-day28-mcp-knowledge-1    49.41MiB / 384MiB     25.33%
+vin-day28-minio-1            131.3MiB / 384MiB     0.00%
+vin-day28-pipeline-1         143.3MiB / 1GiB       0.32%
+vin-day28-postgres-1         55.65MiB / 512MiB     1.70%
+vin-day28-qdrant-1           92.67MiB / 384MiB     0.30%
+vin-day28-research-agent-1   59.36MiB / 384MiB     20.84%

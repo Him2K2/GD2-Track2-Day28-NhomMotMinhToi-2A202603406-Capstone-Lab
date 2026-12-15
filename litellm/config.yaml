@@ -19,6 +19,19 @@ model_list:
       input_cost_per_token: 0
       output_cost_per_token: 0
 
+# MCP gateway: MỘT endpoint /mcp trước 3 server. JWT người dùng chuyển tiếp qua header
+# x-mcp-<server>-authorization; MỖI MCP server tự verify lại (không tin gateway).
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:8000/mcp
+    transport: http
+  mcp_knowledge:
+    url: http://mcp-knowledge:8000/mcp
+    transport: http
+  mcp_actions:
+    url: http://mcp-actions:8000/mcp
+    transport: http
+
 litellm_settings:
   callbacks: ["prometheus"]
   # Prometheus scrape không cần master key (metrics không chứa bí mật; cổng chỉ bind 127.0.0.1 / mạng nội bộ)

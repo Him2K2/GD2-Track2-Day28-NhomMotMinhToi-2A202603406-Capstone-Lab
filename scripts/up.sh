@@ -27,6 +27,12 @@ case "$STAGE" in
     set -a; . ./.work/litellm-keys.env; set +a; $DC $P up -d pipeline   # nạp key pipeline
     wait_healthy pipeline 240; wait_healthy airflow 400
     ;;
+  cp4|tools|cp5|agent)
+    wait_healthy embedding 300; wait_healthy litellm 400; bash scripts/litellm-keys.sh
+    set -a; . ./.work/litellm-keys.env; set +a; $DC $P up -d   # nạp key cho pipeline/mcp/research
+    for s in pipeline mcp-data mcp-knowledge mcp-actions research-agent; do wait_healthy $s 240; done
+    case "$STAGE" in cp5|agent) wait_healthy sandbox-runner 180; wait_healthy agent-api 300 ;; esac
+    ;;
   cp2|cdc)
     bash scripts/seed.sh
     wait_healthy kafka 240
