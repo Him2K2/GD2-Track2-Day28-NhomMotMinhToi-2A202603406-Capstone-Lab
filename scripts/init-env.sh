@@ -11,7 +11,14 @@ tmp=$(mktemp)
 echo "# Sinh bởi scripts/init-env.sh — KHÔNG commit" > "$tmp"
 for name in $(grep -oE '^[A-Z0-9_]+=' .env.example | tr -d '=' | grep -v '^LLM_'); do
   v=$(get "$name")
-  [ -n "$v" ] || v=$(openssl rand -hex 16)
+  if [ -z "$v" ]; then
+    case "$name" in
+      LANGFUSE_ENCRYPTION_KEY) v=$(openssl rand -hex 32) ;;              # Langfuse cần đúng 64 hex
+      LANGFUSE_PUBLIC_KEY)     v="pk-lf-$(openssl rand -hex 16)" ;;
+      LANGFUSE_SECRET_KEY)     v="sk-lf-$(openssl rand -hex 16)" ;;
+      *)                       v=$(openssl rand -hex 16) ;;
+    esac
+  fi
   echo "$name=$v" >> "$tmp"
 done
 mv "$tmp" .env

@@ -235,7 +235,11 @@ async def lifespan(_app):
     await load_tool_specs()
     if os.environ.get("LANGFUSE_PUBLIC_KEY"):
         try:
+            from langfuse import Langfuse
             from langfuse.langchain import CallbackHandler
+            # FastAPI/Starlette tự sinh span OTel cho mọi request (POST /chat, GET /health...): chặn để gốc trace là
+            # "agent-chat" (LangChain) với sessionId=<user>:<thread>, và không có trace rác từ healthcheck.
+            Langfuse(blocked_instrumentation_scopes=["fastapi", "starlette"])
             langfuse_handler = CallbackHandler
             log.info("Langfuse tracing bật")
         except Exception as e:  # noqa: BLE001
@@ -337,6 +341,12 @@ async def _run(claims: dict, token: str, thread_id: str, payload, trace: str) ->
     prev = await agent.aget_state(cfg)
     start = len(prev.values.get("messages", [])) if prev and prev.values else 0
     t0 = time.time()
+    lf_span = None
+    if langfuse_handler:   # MỘT trace "agent-chat" mỗi lượt, session_id = <user>:<thread>; span CHAT + TOOL do CallbackHandler sinh
+        from langfuse import get_client
+        lf_span = get_client().start_as_current_span(name="agent-chat")
+        sp = lf_span.__enter__()
+        sp.update_trace(name="agent-chat", session_id=cfg["configurable"]["thread_id"], user_id=claims["sub"], tags=[claims["role"]])
     try:
         state = await agent.ainvoke(payload, cfg)
         res = _summarize(state, start)
@@ -353,6 +363,8 @@ async def _run(claims: dict, token: str, thread_id: str, payload, trace: str) ->
         raise HTTPException(502, f"agent lỗi: {type(e).__name__}") from e
     finally:
         CHAT_SECONDS.observe(time.time() - t0)
+        if lf_span is not None:
+            lf_span.__exit__(None, None, None)
 
 
 @app.post("/chat")

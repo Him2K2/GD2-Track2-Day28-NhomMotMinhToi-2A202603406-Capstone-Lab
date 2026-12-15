@@ -11,10 +11,10 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 | CP3 Lakehouse + Airflow | xong | **xong 11/11** (5 phép thử) | `evidence/cp3-lakehouse.txt` |
 | CP4 MCP + A2A | xong | **xong 9/9** (lớp backend /tools/call kiểm ở CP5) | `evidence/cp4-gateway-mcp-a2a.txt` |
 | CP5 Agent | xong | **xong**: 10/10 case + sandbox 8/8 | `evidence/cp5-agent.txt` |
-| CP6 Quan sát | đang viết (Prometheus/SLO/Grafana/Langfuse trong compose; thiếu biến bí mật CP6 trong `.env.example` + `init-env.sh`) | chưa | chưa |
+| CP6 Quan sát | xong | **xong 8/8** | `evidence/cp6-observability.txt`, `cp6-grafana-dashboard.png`, `cp6-langfuse-trace.json` |
 | CP7 | chưa | | |
 
-## Việc tiếp theo: CP6 (xem mục dưới là quy trình chung cho mỗi CP)
+## Việc tiếp theo: CP7 (xem mục dưới là quy trình chung cho mỗi CP)
 
 1. Docker Desktop đang chạy, `docker version` OK.
 2. Kéo image CP1 (~1,4 GB, mạng ~2 MB/s ≈ 15 phút): `bash scripts/pull.sh cp1`
@@ -40,6 +40,11 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 15. **Mô hình tự từ chối thay vì gọi tool** (viewer không gọi `read_erp`; `run_python` không chạy khi thử mạng) vì đọc thấy "Quyền: ..." và "KHÔNG có mạng" trong mô tả tool -> bỏ câu quyền khỏi mô tả gửi mô hình, prompt yêu cầu luôn gọi tool và báo kết quả thật.
 16. **Bộ lọc prompt injection báo nhầm** tài liệu lành DOC-AGENT-01 (câu phủ định "không tiết lộ system prompt") -> chỉ bắt mẫu mệnh lệnh.
 17. **Câu trả lời chính sách không trích tài liệu gốc** (chỉ nêu tài liệu được tham chiếu) -> prompt bắt buộc dòng "Nguồn: [DOC-...]" cho mọi tài liệu đã dùng.
+18. **ClickHouse unhealthy**: healthcheck gọi `localhost` -> `::1` nhưng ClickHouse không nghe IPv6 trong container -> dùng `127.0.0.1` (Grafana cũng vậy).
+19. **Langfuse-web kẹt "health: starting"**: healthcheck dùng `$(hostname -i)` trả 2 IP (container ở 2 mạng) -> URL sai -> `127.0.0.1`.
+20. **Langfuse-web OOM** ("JavaScript heap out of memory") khi liệt kê 100 trace với heap 768 MB -> heap 1024 MB, `mem_limit` 1,4 GiB.
+21. **Trace bị đặt tên "POST /chat", có trace rác GET /health**: FastAPI 0.16x tự sinh span OTel, Langfuse v3 dựa trên OTel nên lấy làm gốc -> `blocked_instrumentation_scopes=["fastapi","starlette"]` + span `agent-chat` tường minh với `session_id=<user>:<thread>`.
+22. **Gauge Gold về 0 sau khi pipeline restart** -> khôi phục từ `manifests/latest.json` lúc khởi động.
 10. **Script kiểm tra báo FAIL giả**: `echo "$m" | grep -q` với `pipefail` -> `grep -q` thoát sớm, `echo` nhận SIGPIPE -> dùng `grep -q <<<"$m"`.
 
 ## Khác biệt so với đặc tả (ghi vào báo cáo)

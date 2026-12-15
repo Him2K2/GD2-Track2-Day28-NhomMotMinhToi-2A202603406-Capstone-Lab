@@ -33,6 +33,8 @@ mcp_servers:
 
 litellm_settings:
   callbacks: ["prometheus"]
+  success_callback: ["langfuse"]   # trace litellm-acompletion lên Langfuse (CP6)
+  failure_callback: ["langfuse"]
   # Prometheus scrape không cần master key (metrics không chứa bí mật; cổng chỉ bind 127.0.0.1 / mạng nội bộ)
   require_auth_for_metrics_endpoint: false
   drop_params: true

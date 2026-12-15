@@ -66,6 +66,20 @@ BRONZE_HEARTBEAT = Gauge("day28_pipeline_bronze_heartbeat_seconds", "Unix time l
 QUARANTINE = Counter("day28_pipeline_quarantine_total", "Số bản ghi bị cách ly", ["reason"])
 
 app = FastAPI(title="vin-day28 pipeline")
+
+
+@app.on_event("startup")
+def _restore_gauges():
+    """Sau restart, khôi phục gauge Gold từ manifest đã công bố (trạng thái nằm trong lake, không trong process)."""
+    try:
+        m = lake.get_json("manifests/latest.json")
+        if m:
+            GOLD_VERSION.set(m["gold_version"])
+            PUBLISHED.set(dt.datetime.fromisoformat(m["published_at"]).timestamp())
+            if m.get("cdc_delay_seconds") is not None:
+                CDC_DELAY.set(m["cdc_delay_seconds"])
+    except Exception as e:  # noqa: BLE001
+        log.warning("không khôi phục được gauge: %s", e)
 _lock = threading.Lock()   # một bước tại một thời điểm (single writer cho Delta)
 
 

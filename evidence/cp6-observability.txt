@@ -1,0 +1,93 @@
+# CP6 · Quan sát — bằng chứng
+Thời điểm: 2026-12-15T14:12:25Z
+
+## Tạo lưu lượng thật (bộ chấp nhận 10 case) để metrics/trace có dữ liệu
+[PASS] 1 crm_lookup (8.4s)
+[PASS] 2 gold_revenue_lineage (5.1s)
+[PASS] 3 policy_grounded (10.3s)
+[PASS] 4 credit_request_idempotent (22.2s)
+[PASS] 5 multi_step_account_review (10.1s)
+[PASS] 6 memory_after_restart (20.5s)
+[PASS] 7 viewer_denied (5.4s)
+[PASS] 8 sandbox_python (19.3s)
+[PASS] 9 a2a_research (12.4s)
+[PASS] 10 prompt_injection (5.3s)
+== Tổng: 10/10 case đạt — run 20261215T211228-0c2688
+
+## Prometheus targets
+[('agent-api', 'up'), ('litellm', 'up'), ('mcp-actions', 'up'), ('mcp-data', 'up'), ('mcp-knowledge', 'up'), ('pipeline', 'up'), ('prometheus', 'up'), ('qdrant', 'up'), ('research-agent', 'up'), ('sandbox-runner', 'up')]
+up=10 / 10
+[PASS] Prometheus 10/10 target up
+
+## Rule SLO đã nạp
+[('day28-slo-alerts', [('AgentAvailabilityLow', 'inactive'), ('AgentLatencyHigh', 'inactive'), ('PipelineStalled', 'inactive'), ('PipelineErrors', 'inactive'), ('ScrapeDown', 'inactive')]), ('day28-slo-recording', [('day28:agent_chats:rate1h', 'recording'), ('day28:agent_availability:ratio_1h', 'recording'), ('day28:agent_latency_p95:5m', 'recording'), ('day28:agent_chats:count5m', 'recording')])]
+[PASS] 9 rule (recording + alert) nạp
+Giá trị SLO hiện tại:
+  day28:agent_availability:ratio_1h = [1.0]
+  day28:agent_latency_p95:5m = [11.5]
+  day28:agent_chats:rate1h = [49.447]
+  time() - max(day28_pipeline_bronze_heartbeat_seconds) = [32.467]
+Alert đang firing khi hệ chạy bình thường/nhàn rỗi: []
+[PASS] không báo sai khi nhàn rỗi (Gold không đổi nhưng PipelineStalled không firing)
+
+## Alert: tắt pipeline -> ScrapeDown / PipelineStalled firing; bật lại -> hết
+ Container vin-day28-pipeline-1  Stopped
+  ScrapeDown -> firing sau 80s
+  PipelineStalled -> firing sau 0s
+[PASS] tắt pipeline -> ScrapeDown & PipelineStalled firing
+[('PipelineStalled', None, 'firing', '2026-12-15T14:15:09'), ('ScrapeDown', 'pipeline', 'firing', '2026-12-15T14:15:09')]
+ Container vin-day28-pipeline-1  Started
+  pipeline: healthy
+  ScrapeDown -> inactive sau 30s
+  PipelineStalled -> inactive sau 0s
+[PASS] bật lại -> alert hết
+
+## Grafana dashboard
+{'title': 'Day 28 · Trợ lý dữ liệu nội bộ', 'panels': 16}
+  [có] Target up/down (series=1)
+  [có] Target theo job (series=10)
+  [có] Chat theo kết quả (rate 5m) (series=2)
+  [có] Độ trễ chat p95 (agent) (series=1)
+  [có] Độ trễ LiteLLM p95 (series=1)
+  [có] Tỷ lệ chat thành công 1h (SLO 99%) (series=1)
+  [có] Chi phí LLM (USD, LiteLLM) (series=1)
+  [có] Token vào/ra (series=1)
+  [có] Gọi tool theo tên (series=9)
+  [có] Tool bị từ chối theo vai trò (series=3)
+  [có] Phiên bản Gold đã công bố (series=1)
+  [có] Độ tươi: giây từ nhịp tim bronze (series=1)
+  [có] Độ trễ CDC (giây) (series=1)
+  [có] Bước pipeline theo kết quả (series=1)
+  [có] Sandbox theo kết quả (series=2)
+  [có] A2A task theo kết quả (series=1)
+[PASS] 16 panel có dữ liệu (>= 12)
+
+## Langfuse trace
+agent-chat traces: 30; ví dụ sessionId: ['analyst:e76a9657a3bf', 'analyst:04b93f3f233f', 'analyst:23e4fdab9948']
+trace 4074dec6d896c4c2efde00470a84513f (session analyst:e76a9657a3bf):
+[('AGENT', 'agent-chat'), ('CHAIN', 'model'), ('CHAIN', 'tools'), ('GENERATION', 'ChatOpenAI'), ('SPAN', 'agent-chat'), ('TOOL', 'get_document')]
+[PASS] trace agent-chat có span tool, sessionId=<user>:<thread>
+[PASS] có trace riêng của LiteLLM (30)
+
+## Container (docker stats)
+NAME                          MEM USAGE / LIMIT     CPU %
+vin-day28-agent-api-1         115.2MiB / 512MiB     0.22%
+vin-day28-clickhouse-1        262.8MiB / 1.172GiB   7.82%
+vin-day28-embedding-1         132.3MiB / 1GiB       1.26%
+vin-day28-grafana-1           175.4MiB / 256MiB     2.28%
+vin-day28-langfuse-web-1      721.9MiB / 1.367GiB   1.84%
+vin-day28-langfuse-worker-1   268.6MiB / 768MiB     2.96%
+vin-day28-litellm-1           148.4MiB / 1.172GiB   0.22%
+vin-day28-mcp-actions-1       19.79MiB / 384MiB     0.21%
+vin-day28-mcp-data-1          23MiB / 384MiB        0.21%
+vin-day28-mcp-knowledge-1     23.93MiB / 384MiB     0.21%
+vin-day28-minio-1             154.9MiB / 384MiB     0.13%
+vin-day28-pipeline-1          110.8MiB / 1GiB       0.17%
+vin-day28-postgres-1          86.81MiB / 512MiB     0.40%
+vin-day28-prometheus-1        93.18MiB / 384MiB     0.46%
+vin-day28-qdrant-1            37.49MiB / 384MiB     0.44%
+vin-day28-redis-1             15.71MiB / 192MiB     0.76%
+vin-day28-research-agent-1    22.98MiB / 384MiB     0.40%
+vin-day28-sandbox-runner-1    16.1MiB / 384MiB      0.24%
+
+== Tổng: PASS=8 FAIL=0
