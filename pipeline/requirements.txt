@@ -1,0 +1,10 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+duckdb==1.2.2
+deltalake==0.25.5
+pyarrow==19.0.1
+kafka-python==2.2.10
+psycopg[binary]==3.2.9
+prometheus-client==0.21.1
+pyyaml==6.0.2
+httpx==0.28.1

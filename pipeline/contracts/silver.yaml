@@ -1,0 +1,40 @@
+# Data contract kiểu ODCS cho tầng Silver. Mỗi check là SQL trả SỐ DÒNG VI PHẠM (0 = đạt).
+# View DuckDB: accounts, orders, credit_requests, documents (bản Silver mới nhất).
+apiVersion: v3.0.0
+kind: DataContract
+id: vin-day28-silver
+version: 1.0.0
+info:
+  title: Silver contract - trợ lý dữ liệu nội bộ
+  owner: data
+datasets:
+  accounts:
+    - { name: accounts_not_empty,      sql: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM accounts" }
+    - { name: accounts_id_unique,      sql: "SELECT count(*) - count(DISTINCT id) FROM accounts" }
+    - { name: accounts_id_format,      sql: "SELECT count(*) FROM accounts WHERE NOT regexp_full_match(id, 'C-[0-9]+')" }
+    - { name: accounts_name_not_blank, sql: "SELECT count(*) FROM accounts WHERE display_name IS NULL OR trim(display_name) = ''" }
+    - { name: accounts_region_not_blank, sql: "SELECT count(*) FROM accounts WHERE region IS NULL OR trim(region) = ''" }
+    - { name: accounts_segment_domain, sql: "SELECT count(*) FROM accounts WHERE segment NOT IN ('sme','mid','enterprise') OR segment IS NULL" }
+    - { name: accounts_status_domain,  sql: "SELECT count(*) FROM accounts WHERE status NOT IN ('active','paused','pending') OR status IS NULL" }
+    - { name: accounts_credit_non_negative, sql: "SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0" }
+    - name: accounts_credit_segment_cap
+      sql: >
+        SELECT count(*) FROM accounts WHERE credit_vnd > CASE segment
+          WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 ELSE 0 END
+  orders:
+    - { name: orders_id_unique,        sql: "SELECT count(*) - count(DISTINCT id) FROM orders" }
+    - { name: orders_amount_non_negative, sql: "SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0" }
+    - { name: orders_status_domain,    sql: "SELECT count(*) FROM orders WHERE status NOT IN ('draft','confirmed','paid') OR status IS NULL" }
+    - { name: orders_account_fk,       sql: "SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.id = o.account_id)" }
+  credit_requests:
+    - { name: requests_id_unique,      sql: "SELECT count(*) - count(DISTINCT id) FROM credit_requests" }
+    - { name: requests_amount_positive, sql: "SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0" }
+    - { name: requests_status_domain,  sql: "SELECT count(*) FROM credit_requests WHERE status NOT IN ('submitted','approved','rejected') OR status IS NULL" }
+    - { name: requests_account_fk,     sql: "SELECT count(*) FROM credit_requests r WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.id = r.account_id)" }
+    - { name: requests_idem_key_unique, sql: "SELECT count(*) - count(DISTINCT idempotency_key) FROM credit_requests" }
+  documents:
+    - { name: documents_not_empty,     sql: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM documents" }
+    - { name: documents_id_format,     sql: "SELECT count(*) FROM documents WHERE NOT regexp_full_match(doc_id, 'DOC-[A-Z]+-[0-9]{2}')" }
+    - { name: documents_fields_present, sql: "SELECT count(*) FROM documents WHERE coalesce(trim(title),'') = '' OR coalesce(trim(content),'') = ''" }
+    - { name: documents_min_role_valid, sql: "SELECT count(*) FROM documents WHERE min_role NOT IN ('viewer','analyst','admin') OR min_role IS NULL" }
+    - { name: documents_category_valid, sql: "SELECT count(*) FROM documents WHERE category NOT IN ('credit','order','data','ops','privacy','agent','vendor') OR category IS NULL" }

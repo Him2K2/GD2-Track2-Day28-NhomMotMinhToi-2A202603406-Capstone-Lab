@@ -9,6 +9,8 @@ bash "$(dirname "$0")/init-env.sh"
 
 P=$(profiles_for "$STAGE")
 echo "== up $STAGE ($P)"
+bash scripts/pull.sh "$STAGE" || exit 1
+case "$STAGE" in cp3|lake|cp4*|cp5*|cp6*|all) $DC $P build -q ;; esac
 $DC $P up -d
 for s in postgres minio qdrant; do wait_healthy $s 180; done
 case "$STAGE" in
@@ -16,6 +18,20 @@ case "$STAGE" in
     wait_healthy embedding 300
     wait_healthy litellm 400
     bash scripts/litellm-keys.sh
+    ;;
+  cp3|lake)
+    bash scripts/seed.sh
+    wait_healthy kafka 240; wait_healthy connect 300
+    $DC $P up register-cdc --exit-code-from register-cdc 2>&1 | grep -E 'connector|Error' || true
+    wait_healthy embedding 300; wait_healthy litellm 400; bash scripts/litellm-keys.sh
+    set -a; . ./.work/litellm-keys.env; set +a; $DC $P up -d pipeline   # nạp key pipeline
+    wait_healthy pipeline 240; wait_healthy airflow 400
+    ;;
+  cp2|cdc)
+    bash scripts/seed.sh
+    wait_healthy kafka 240
+    wait_healthy connect 300
+    $DC $P up register-cdc --exit-code-from register-cdc 2>&1 | grep -E 'connector|Error|exited' || true
     ;;
 esac
 $DC $P ps --format 'table {{.Service}}\t{{.Status}}'

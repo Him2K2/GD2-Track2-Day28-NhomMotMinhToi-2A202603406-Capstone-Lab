@@ -1,6 +1,6 @@
 # Hàm dùng chung cho scripts/*.sh (source, không chạy trực tiếp)
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-set -a; . ./.env; set +a
+set -a; . ./.env; [ -f .work/litellm-keys.env ] && . ./.work/litellm-keys.env; set +a
 DC="docker compose"
 export MSYS_NO_PATHCONV=1   # Git Bash trên Windows: không tự đổi /models -> C:/Program Files/Git/models
 
@@ -8,6 +8,8 @@ export MSYS_NO_PATHCONV=1   # Git Bash trên Windows: không tự đổi /models
 profiles_for() {
   case "$1" in
     cp1|core) echo "--profile llm" ;;
+    cp2|cdc)  echo "--profile cdc" ;;
+    cp3|lake) echo "--profile cdc --profile lake --profile llm" ;;
     *) echo "unknown stage: $1" >&2; return 1 ;;
   esac
 }
