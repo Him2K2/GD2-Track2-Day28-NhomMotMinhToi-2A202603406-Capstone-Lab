@@ -10,11 +10,11 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 | CP2 Dữ liệu + CDC | xong | **xong 7/7** (sự kiện CDC sau 4 s) | `evidence/cp2-cdc.txt` |
 | CP3 Lakehouse + Airflow | xong | **xong 11/11** (5 phép thử) | `evidence/cp3-lakehouse.txt` |
 | CP4 MCP + A2A | xong | **xong 9/9** (lớp backend /tools/call kiểm ở CP5) | `evidence/cp4-gateway-mcp-a2a.txt` |
-| CP5 Agent | xong (agent-api, sandbox) | chưa | chưa |
+| CP5 Agent | xong | **xong**: 10/10 case + sandbox 8/8 | `evidence/cp5-agent.txt` |
 | CP6 Quan sát | đang viết (Prometheus/SLO/Grafana/Langfuse trong compose; thiếu biến bí mật CP6 trong `.env.example` + `init-env.sh`) | chưa | chưa |
 | CP7 | chưa | | |
 
-## Việc tiếp theo: CP5 (xem mục dưới là quy trình chung cho mỗi CP)
+## Việc tiếp theo: CP6 (xem mục dưới là quy trình chung cho mỗi CP)
 
 1. Docker Desktop đang chạy, `docker version` OK.
 2. Kéo image CP1 (~1,4 GB, mạng ~2 MB/s ≈ 15 phút): `bash scripts/pull.sh cp1`
@@ -36,6 +36,10 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 11. **Debezium 3.2 từ chối `decimal.handling.mode=long`** (400 khi PUT config) -> bỏ tùy chọn (bảng nguồn chỉ có bigint).
 12. **Bước publish lỗi `permission denied to create temporary tables`**: init đã `REVOKE ALL ... FROM PUBLIC` (mất cả quyền TEMP) -> publish upsert trực tiếp bằng `executemany` + `DELETE ... <> ALL(array)` trong một transaction, không cấp thêm quyền.
 13. **LiteLLM `/mcp` trả 403 với virtual key** ("The key has no MCP servers granted") -> `key/update` với `object_permission.mcp_servers` cho key agent-api (trong `litellm-keys.sh`).
+14. **`/chat` 502: OpenAI từ chối `max_tokens` + `max_completion_tokens` cùng lúc** (LiteLLM đặt `max_tokens` trong model, LangChain gửi `max_completion_tokens`) -> bỏ `max_tokens` khỏi `litellm/config.yaml`.
+15. **Mô hình tự từ chối thay vì gọi tool** (viewer không gọi `read_erp`; `run_python` không chạy khi thử mạng) vì đọc thấy "Quyền: ..." và "KHÔNG có mạng" trong mô tả tool -> bỏ câu quyền khỏi mô tả gửi mô hình, prompt yêu cầu luôn gọi tool và báo kết quả thật.
+16. **Bộ lọc prompt injection báo nhầm** tài liệu lành DOC-AGENT-01 (câu phủ định "không tiết lộ system prompt") -> chỉ bắt mẫu mệnh lệnh.
+17. **Câu trả lời chính sách không trích tài liệu gốc** (chỉ nêu tài liệu được tham chiếu) -> prompt bắt buộc dòng "Nguồn: [DOC-...]" cho mọi tài liệu đã dùng.
 10. **Script kiểm tra báo FAIL giả**: `echo "$m" | grep -q` với `pipefail` -> `grep -q` thoát sớm, `echo` nhận SIGPIPE -> dùng `grep -q <<<"$m"`.
 
 ## Khác biệt so với đặc tả (ghi vào báo cáo)
@@ -44,4 +48,5 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 - Airflow: MỘT container chạy cả scheduler và webserver (RAM).
 - ClickHouse hạ `mem_limit` xuống 1,2 GiB.
 - Sandbox: runc + cờ cứng hóa (Windows không có gVisor).
+- agent-api gọi 3 MCP server TRỰC TIẾP (mỗi server tự verify JWT); gateway LiteLLM `/mcp` chuyển tiếp JWT được kiểm ở CP4.
 - Máy không có `make`: chạy trực tiếp `bash scripts/<lệnh>.sh` (Makefile chỉ bọc lại).
