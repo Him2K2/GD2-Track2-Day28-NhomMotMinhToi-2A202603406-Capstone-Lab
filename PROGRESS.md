@@ -7,14 +7,14 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 | CP | Code | Đã chạy & kiểm | Evidence |
 |---|---|---|---|
 | CP1 Core | xong | **xong 16/16** (2026-12-15 12:4x UTC) | `evidence/cp1-core.txt` |
-| CP2 Dữ liệu + CDC | xong (datagen đã chạy thử: xác định) | chưa | chưa |
+| CP2 Dữ liệu + CDC | xong | **xong 7/7** (sự kiện CDC sau 4 s) | `evidence/cp2-cdc.txt` |
 | CP3 Lakehouse + Airflow | xong | chưa | chưa |
 | CP4 MCP + A2A | xong | chưa | chưa |
 | CP5 Agent | xong (agent-api, sandbox) | chưa | chưa |
 | CP6 Quan sát | đang viết (Prometheus/SLO/Grafana/Langfuse trong compose; thiếu biến bí mật CP6 trong `.env.example` + `init-env.sh`) | chưa | chưa |
 | CP7 | chưa | | |
 
-## Việc tiếp theo: CP2 (xem mục dưới là quy trình chung cho mỗi CP)
+## Việc tiếp theo: CP3 (xem mục dưới là quy trình chung cho mỗi CP)
 
 1. Docker Desktop đang chạy, `docker version` OK.
 2. Kéo image CP1 (~1,4 GB, mạng ~2 MB/s ≈ 15 phút): `bash scripts/pull.sh cp1`
@@ -33,6 +33,7 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 7. Khởi động lại Docker Desktop để lại tiến trình `com.docker.build` cũ -> lỗi "com.docker.build: exit status 1"; bấm "Reset to factory defaults" làm **mất toàn bộ image/volume** -> phải kéo lại. Cách đúng: tắt hết `com.docker.*` rồi mở lại.
 8. **DNS Wi-Fi không phân giải `ghcr.io`** (LiteLLM, TEI không kéo được) -> đổi DNS sang 8.8.8.8 / 1.1.1.1.
 9. **LiteLLM v1.111 bắt xác thực `/metrics/`** (401) -> `require_auth_for_metrics_endpoint: false` để Prometheus scrape không cần master key.
+11. **Debezium 3.2 từ chối `decimal.handling.mode=long`** (400 khi PUT config) -> bỏ tùy chọn (bảng nguồn chỉ có bigint).
 10. **Script kiểm tra báo FAIL giả**: `echo "$m" | grep -q` với `pipefail` -> `grep -q` thoát sớm, `echo` nhận SIGPIPE -> dùng `grep -q <<<"$m"`.
 
 ## Khác biệt so với đặc tả (ghi vào báo cáo)

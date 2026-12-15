@@ -13,7 +13,6 @@
   "table.include.list": "crm.accounts,erp.orders,erp.credit_requests",
   "snapshot.mode": "initial",
   "tombstones.on.delete": "true",
-  "decimal.handling.mode": "long",
   "time.precision.mode": "connect",
   "heartbeat.interval.ms": "30000",
   "key.converter": "org.apache.kafka.connect.json.JsonConverter",
