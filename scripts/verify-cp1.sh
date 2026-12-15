@@ -89,7 +89,7 @@ nlog=$(curl -s "$L/spend/logs?api_key=${LITELLM_KEY_PIPELINE:-x}" -H "Authorizat
 
 echo "### /metrics/"
 m=$(curl -s $L/metrics/); echo "$m" | grep -E '^litellm_' | cut -c1-160 | head -12
-echo "$m" | grep -qE '^litellm_' && ok "/metrics/ có litellm_*" || bad "/metrics/ không có litellm_*"
+grep -qE "^litellm_" <<<"$m" && ok "/metrics/ có litellm_*" || bad "/metrics/ không có litellm_*"
 echo
 
 echo "## Container (docker stats)"

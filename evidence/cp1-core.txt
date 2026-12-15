@@ -1,0 +1,325 @@
+# CP1 · Core — bằng chứng
+Thời điểm: 2026-12-15T12:39:17Z  máy: MINGW64_NT-10.0-26300 / docker 28.0.4
+Docker cấp: 12 CPU, 4107030528 bytes RAM
+
+## Postgres
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:19+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+/var/run/postgresql:5432 - accepting connections
+[PASS] pg_isready
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:20+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+wal_level = logical
+[PASS] wal_level=logical
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:21+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+                             List of installed extensions
+  Name   | Version |   Schema   |                     Description                      
+---------+---------+------------+------------------------------------------------------
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+ vector  | 1.0.0   | public     | vector data type and ivfflat and hnsw access methods
+(2 rows)
+
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:22+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+[PASS] \dx có vector
+Databases:
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:23+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+agent
+airflow
+capstone
+langfuse
+litellm
+postgres
+Roles:
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+agent_app
+agent_state
+airflow
+cdc (REPLICATION)
+ingest
+langfuse
+litellm
+Schemas/bảng:
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:25+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+crm.accounts
+erp.credit_requests
+erp.orders
+serving.account_features
+Publication:
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:26+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+day28_publication -> crm.accounts
+day28_publication -> erp.orders
+day28_publication -> erp.credit_requests
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:27+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+agent_app INSERT,UPDATE trên erp.credit_requests = true,false
+[PASS] quyền tối thiểu agent_app
+
+## MinIO
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:39:28+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+ Container vin-day28-minio-1  Running
+[2026-12-15 12:33:08 UTC]     0B artifacts/
+[2026-12-15 12:33:08 UTC]     0B lake/
+[2026-12-15 12:33:08 UTC]     0B langfuse/
+[PASS] 3 bucket lake/artifacts/langfuse
+
+## Qdrant
+GET /collections không api-key -> 401
+[PASS] Qdrant từ chối khi thiếu api-key
+GET /collections có api-key -> 200
+[PASS] Qdrant nhận api-key
+
+## LiteLLM
+/health/liveliness -> "I'm alive!"
+[PASS] liveliness
+key sai /v1/models -> 401
+[PASS] key sai -> 401
+Models:
+['llm', 'embed']
+Virtual key (alias, ngân sách):
+('agent-api-1797338075', 'max_budget=1.0', 'spend=0.000148')
+('research-agent-1797338075', 'max_budget=0.5', 'spend=0.0')
+('pipeline-1797338076', 'max_budget=0.1', 'spend=0.0')
+('mcp-knowledge-1797338076', 'max_budget=0.1', 'spend=0.0')
+[PASS] virtual key có ngân sách
+### Embedding qua alias embed (virtual key pipeline)
+{'model': 'embed', 'n': 2, 'dim': 384, 'usage': {'completion_tokens': 0, 'prompt_tokens': 18, 'total_tokens': 18, 'completion_tokens_details': None, 'prompt_tokens_details': None}, 'head': [-0.0015, 0.0388, -0.0893, -0.0036]}
+[PASS] embedding 384 chiều
+### Chat qua alias llm (virtual key agent-api)
+{'model': 'llm', 'usage': {'completion_tokens': 10, 'prompt_tokens': 24, 'total_tokens': 34, 'completion_tokens_details': {'accepted_prediction_tokens': 0, 'audio_tokens': 0, 'reasoning_tokens': 0, 'rejected_prediction_tokens': 0}, 'prompt_tokens_details': {'audio_tokens': 0, 'cached_tokens': 0}}}
+Trả lời: Thủ đô của Việt Nam là Hà Nội.
+[PASS] chat qua alias llm
+### Spend (ghi theo lô ~1 phút, chờ 70 s)
+LITELLM_KEY_PIPELINE:
+[('embed', 'aembedding', 'spend=0.0', 'tokens=18'), ('embed', 'aembedding', 'spend=0.0', 'tokens=18'), ('embed', 'aembedding', 'spend=0.0', 'tokens=5'), ('embed', 'aembedding', 'spend=0.0', 'tokens=18')]
+LITELLM_KEY_AGENT:
+[('llm', 'acompletion', 'spend=7.400000000000001e-05', 'tokens=34'), ('llm', 'acompletion', 'spend=7.400000000000001e-05', 'tokens=34'), ('llm', 'acompletion', 'spend=7.400000000000001e-05', 'tokens=34')]
+[PASS] spend log có bản ghi embedding
+### /metrics/
+litellm_accounting_pending 0.0
+litellm_accounting_parked 0.0
+litellm_accounting_oldest_pending_seconds 0.0
+litellm_accounting_batch_seconds_bucket{le="0.005"} 0.0
+litellm_accounting_batch_seconds_bucket{le="0.01"} 0.0
+litellm_accounting_batch_seconds_bucket{le="0.025"} 6.0
+litellm_accounting_batch_seconds_bucket{le="0.05"} 11.0
+litellm_accounting_batch_seconds_bucket{le="0.075"} 12.0
+litellm_accounting_batch_seconds_bucket{le="0.1"} 15.0
+litellm_accounting_batch_seconds_bucket{le="0.25"} 15.0
+litellm_accounting_batch_seconds_bucket{le="0.5"} 15.0
+litellm_accounting_batch_seconds_bucket{le="0.75"} 15.0
+[PASS] /metrics/ có litellm_*
+
+## Container (docker stats)
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:46+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+NAME                    MEM USAGE / LIMIT     CPU %
+vin-day28-embedding-1   566MiB / 1GiB         1.27%
+vin-day28-litellm-1     980.5MiB / 1.172GiB   0.21%
+vin-day28-minio-1       92.11MiB / 384MiB     0.10%
+vin-day28-postgres-1    56.5MiB / 512MiB      4.07%
+vin-day28-qdrant-1      70.62MiB / 384MiB     0.20%
+
+## Cổng publish (phải là 127.0.0.1)
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:49+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+embedding  
+litellm  3000/tcp, 4001/tcp, 127.0.0.1:28108->4000/tcp
+minio  127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+postgres  5432/tcp
+qdrant  6334/tcp, 127.0.0.1:28107->6333/tcp
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_NEXTAUTH_SECRET\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_PUBLIC_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_SECRET_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_ENCRYPTION_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"LANGFUSE_SALT\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"GRAFANA_ADMIN_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"CLICKHOUSE_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-15T19:40:50+07:00" level=warning msg="The \"REDIS_PASSWORD\" variable is not set. Defaulting to a blank string."
+[PASS] mọi cổng bind 127.0.0.1
+## Bí mật trong log
+[PASS] không thấy master key trong log
+
+== Tổng: PASS=16 FAIL=0 SKIP=0

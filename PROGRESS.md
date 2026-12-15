@@ -6,7 +6,7 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 
 | CP | Code | Đã chạy & kiểm | Evidence |
 |---|---|---|---|
-| CP1 Core | xong | **chưa** (mới chạy được 1 phần trước khi Docker bị reset) | chưa |
+| CP1 Core | xong | **xong 16/16** (2026-12-15 12:4x UTC) | `evidence/cp1-core.txt` |
 | CP2 Dữ liệu + CDC | xong (datagen đã chạy thử: xác định) | chưa | chưa |
 | CP3 Lakehouse + Airflow | xong | chưa | chưa |
 | CP4 MCP + A2A | xong | chưa | chưa |
@@ -14,7 +14,7 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 | CP6 Quan sát | đang viết (Prometheus/SLO/Grafana/Langfuse trong compose; thiếu biến bí mật CP6 trong `.env.example` + `init-env.sh`) | chưa | chưa |
 | CP7 | chưa | | |
 
-## Việc tiếp theo (CP1)
+## Việc tiếp theo: CP2 (xem mục dưới là quy trình chung cho mỗi CP)
 
 1. Docker Desktop đang chạy, `docker version` OK.
 2. Kéo image CP1 (~1,4 GB, mạng ~2 MB/s ≈ 15 phút): `bash scripts/pull.sh cp1`
@@ -32,6 +32,8 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 6. **Docker Desktop sập do hết RAM** (máy còn ~0,8 GB) -> `.wslconfig` `memory=4GB swap=8GB`.
 7. Khởi động lại Docker Desktop để lại tiến trình `com.docker.build` cũ -> lỗi "com.docker.build: exit status 1"; bấm "Reset to factory defaults" làm **mất toàn bộ image/volume** -> phải kéo lại. Cách đúng: tắt hết `com.docker.*` rồi mở lại.
 8. **DNS Wi-Fi không phân giải `ghcr.io`** (LiteLLM, TEI không kéo được) -> đổi DNS sang 8.8.8.8 / 1.1.1.1.
+9. **LiteLLM v1.111 bắt xác thực `/metrics/`** (401) -> `require_auth_for_metrics_endpoint: false` để Prometheus scrape không cần master key.
+10. **Script kiểm tra báo FAIL giả**: `echo "$m" | grep -q` với `pipefail` -> `grep -q` thoát sớm, `echo` nhận SIGPIPE -> dùng `grep -q <<<"$m"`.
 
 ## Khác biệt so với đặc tả (ghi vào báo cáo)
 
