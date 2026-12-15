@@ -333,6 +333,11 @@ def step_docs_bronze(run_id: str) -> dict:
     BRONZE_HEARTBEAT.set(_now_s())
     if not rows:
         lake.lineage("docs_bronze", "COMPLETE", run_id, inputs=[DOCS_FILE], outputs=["bronze/documents"], row_count=0)
+        # Tự lành: nguồn không đổi nhưng Qdrant lệch (vd. lần embed trước lỗi) -> vẫn chạy tiếp silver/contract/embed
+        want = sum(1 for _, (op, _) in state.items() if op != "d")
+        have = _qdrant_count()
+        if have != want:
+            return {"changed": True, "rows": 0, "reason": f"Qdrant có {have} điểm, Silver cần {want}: embed lại"}
         return {"changed": False, "rows": 0}
     v = lake.write("bronze/documents", _arrow(rows, DOC_BRONZE_SCHEMA), "append")
     lake.lineage("docs_bronze", "COMPLETE", run_id, inputs=[DOCS_FILE], outputs=["bronze/documents"], row_count=len(rows))
@@ -373,7 +378,17 @@ def _qdrant(method: str, path: str, **kw):
     return r
 
 
+def _qdrant_count() -> int:
+    try:
+        r = _qdrant("GET", "/collections/docs")
+        return 0 if r.status_code == 404 else int(r.json()["result"].get("points_count") or 0)
+    except Exception:  # noqa: BLE001
+        return -1
+
+
 def embed(texts: list[str]) -> list[list[float]]:
+    if not LITELLM_KEY:
+        raise RuntimeError("thiếu LITELLM_KEY cho pipeline (chạy scripts/litellm-keys.sh rồi tạo lại container)")
     out = []
     for i in range(0, len(texts), 16):
         r = httpx.post(f"{LITELLM_URL}/v1/embeddings", headers={"Authorization": f"Bearer {LITELLM_KEY}"},

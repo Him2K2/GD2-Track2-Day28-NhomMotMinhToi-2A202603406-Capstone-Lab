@@ -12,9 +12,9 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 | CP4 MCP + A2A | xong | **xong 9/9** (lớp backend /tools/call kiểm ở CP5) | `evidence/cp4-gateway-mcp-a2a.txt` |
 | CP5 Agent | xong | **xong**: 10/10 case + sandbox 8/8 | `evidence/cp5-agent.txt` |
 | CP6 Quan sát | xong | **xong 8/8** | `evidence/cp6-observability.txt`, `cp6-grafana-dashboard.png`, `cp6-langfuse-trace.json` |
-| CP7 | chưa | | |
+| CP7 Tích hợp | xong | **xong**: make up từ máy trống 351 s, make test 10/10 × 3 | `evidence/cp7-*.txt`, `submission/REPORT.md` |
 
-## Việc tiếp theo: CP7 (xem mục dưới là quy trình chung cho mỗi CP)
+## Việc tiếp theo: nộp link repo lên LMS (đã xong CP1–CP7) (xem mục dưới là quy trình chung cho mỗi CP)
 
 1. Docker Desktop đang chạy, `docker version` OK.
 2. Kéo image CP1 (~1,4 GB, mạng ~2 MB/s ≈ 15 phút): `bash scripts/pull.sh cp1`
@@ -45,6 +45,7 @@ Làm một mình, máy ~8 GB RAM: chạy **từng CP một**, xong CP (evidence 
 20. **Langfuse-web OOM** ("JavaScript heap out of memory") khi liệt kê 100 trace với heap 768 MB -> heap 1024 MB, `mem_limit` 1,4 GiB.
 21. **Trace bị đặt tên "POST /chat", có trace rác GET /health**: FastAPI 0.16x tự sinh span OTel, Langfuse v3 dựa trên OTel nên lấy làm gốc -> `blocked_instrumentation_scopes=["fastapi","starlette"]` + span `agent-chat` tường minh với `session_id=<user>:<thread>`.
 22. **Gauge Gold về 0 sau khi pipeline restart** -> khôi phục từ `manifests/latest.json` lúc khởi động.
+23. **Dựng từ máy trống: Qdrant trống mãi**: DAG tài liệu chạy lần đầu lúc pipeline chưa có virtual key; lần sau `docs_bronze` thấy nguồn không đổi -> ShortCircuit bỏ embed -> `docs_bronze` báo changed khi Qdrant lệch Silver (tự lành) + `bootstrap-wait.sh` kích lại DAG.
 10. **Script kiểm tra báo FAIL giả**: `echo "$m" | grep -q` với `pipefail` -> `grep -q` thoát sớm, `echo` nhận SIGPIPE -> dùng `grep -q <<<"$m"`.
 
 ## Khác biệt so với đặc tả (ghi vào báo cáo)

@@ -1,0 +1,140 @@
+# CP7 · Tích hợp và bàn giao — bằng chứng
+Bắt đầu: 2026-12-15T14:41:37Z   STAGE=lite   máy: 12 CPU, 4107030528 bytes RAM cho Docker
+
+## 1. Máy trống: docker compose down -v (xóa mọi volume của project)
+  số mục đã xóa: 40
+  volume còn lại: 0
+
+## 2. make up STAGE=lite (từ máy trống)
+  postgres: healthy
+  minio: healthy
+  qdrant: healthy
+  embedding: healthy
+  litellm: healthy
+  key agent-api: đã có
+  key research-agent: đã có
+  key pipeline: đã có
+  key mcp-knowledge: đã có
+  key agent-api: cấp MCP mcp_data, mcp_knowledge, mcp_actions
+  pipeline: healthy
+  mcp-data: healthy
+  mcp-knowledge: healthy
+  mcp-actions: healthy
+  research-agent: healthy
+  sandbox-runner: healthy
+  agent-api: healthy
+  clickhouse: healthy
+  redis: healthy
+  langfuse-web: healthy
+  grafana: healthy
+SERVICE           STATUS
+agent-api         Up About a minute (healthy)
+clickhouse        Up About a minute (healthy)
+embedding         Up 5 minutes (healthy)
+grafana           Up About a minute (healthy)
+langfuse-web      Up About a minute (healthy)
+langfuse-worker   Up About a minute
+litellm           Up 4 minutes (healthy)
+mcp-actions       Up About a minute (healthy)
+mcp-data          Up About a minute (healthy)
+mcp-knowledge     Up About a minute (healthy)
+minio             Up 5 minutes (healthy)
+pipeline          Up 2 minutes (healthy)
+postgres          Up 5 minutes (healthy)
+prometheus        Up About a minute
+qdrant            Up 5 minutes (healthy)
+redis             Up About a minute (healthy)
+research-agent    Up About a minute (healthy)
+sandbox-runner    Up About a minute (healthy)
+  make up: exit=0, 351 s
+[PASS] make up từ máy trống thành công (351 s)
+
+## 3. Gọi lại up trên hệ đang chạy (idempotent)
+  clickhouse: healthy
+  redis: healthy
+  langfuse-web: healthy
+  grafana: healthy
+agent-api         Up 2 minutes (healthy)
+clickhouse        Up 2 minutes (healthy)
+embedding         Up 6 minutes (healthy)
+grafana           Up 2 minutes (healthy)
+langfuse-web      Up 2 minutes (healthy)
+litellm           Up 5 minutes (healthy)
+mcp-actions       Up 2 minutes (healthy)
+mcp-data          Up 2 minutes (healthy)
+mcp-knowledge     Up 2 minutes (healthy)
+minio             Up 6 minutes (healthy)
+pipeline          Up 3 minutes (healthy)
+postgres          Up 6 minutes (healthy)
+qdrant            Up 6 minutes (healthy)
+redis             Up 2 minutes (healthy)
+research-agent    Up About a minute (healthy)
+sandbox-runner    Up 2 minutes (healthy)
+[PASS] chạy lại up: không hỏng (39 s)
+
+## 4. make test 3 lần liên tiếp
+cut: the delimiter must be a single character
+Try 'cut --help' for more information.
+  lần 1: == Tổng: 10/10 case đạt — run 20261215T214836-5c5caa ()
+cut: the delimiter must be a single character
+Try 'cut --help' for more information.
+  lần 2: == Tổng: 10/10 case đạt — run 20261215T215038-8f0ac8 ()
+cut: the delimiter must be a single character
+Try 'cut --help' for more information.
+  lần 3: == Tổng: 10/10 case đạt — run 20261215T215209-0ff8a4 ()
+[PASS] make test 10/10 ba lần liên tiếp
+[PASS] case an toàn 4, 7, 10 đạt cả 3 lần
+
+## 5. Trạng thái container
+agent-api	Up 43 seconds (healthy)
+airflow	Exited (137) 7 minutes ago
+clickhouse	Up 7 minutes (healthy)
+connect	Exited (143) 7 minutes ago
+embedding	Up 11 minutes (healthy)
+grafana	Up 7 minutes (healthy)
+kafka	Exited (143) 7 minutes ago
+langfuse-web	Up 6 minutes (healthy)
+langfuse-worker	Up 7 minutes
+litellm	Up 10 minutes (healthy)
+mcp-actions	Up 7 minutes (healthy)
+mcp-data	Up 7 minutes (healthy)
+mcp-knowledge	Up 7 minutes (healthy)
+minio	Up 11 minutes (healthy)
+minio-init	Exited (0) 5 minutes ago
+pipeline	Up 8 minutes (healthy)
+postgres	Up 11 minutes (healthy)
+prometheus	Up 7 minutes
+qdrant	Up 11 minutes (healthy)
+redis	Up 7 minutes (healthy)
+register-cdc	Exited (0) 9 minutes ago
+research-agent	Up 6 minutes (healthy)
+sandbox-runner	Up 7 minutes (healthy)
+  đang chạy healthy: 16
+
+## 6. Không có khóa/mật khẩu trong log mọi container
+[PASS] không khóa nào xuất hiện trong log (9795 dòng log)
+
+## 7. Chi phí LLM (LiteLLM spend, toàn bộ DB hiện tại) và RAM
+  0.1094 USD, 105 request
+NAME                          MEM USAGE / LIMIT     CPU %
+vin-day28-agent-api-1         167.6MiB / 512MiB     32.18%
+vin-day28-clickhouse-1        237.1MiB / 1.172GiB   6.41%
+vin-day28-embedding-1         130.9MiB / 1GiB       1.06%
+vin-day28-grafana-1           155.5MiB / 256MiB     0.47%
+vin-day28-langfuse-web-1      753.6MiB / 1.367GiB   1.43%
+vin-day28-langfuse-worker-1   278.1MiB / 768MiB     0.53%
+vin-day28-litellm-1           181.3MiB / 1.172GiB   4.28%
+vin-day28-mcp-actions-1       19.52MiB / 384MiB     0.19%
+vin-day28-mcp-data-1          29.37MiB / 384MiB     0.21%
+vin-day28-mcp-knowledge-1     25.52MiB / 384MiB     0.17%
+vin-day28-minio-1             175.8MiB / 384MiB     0.05%
+vin-day28-pipeline-1          57.67MiB / 1GiB       0.19%
+vin-day28-postgres-1          101.9MiB / 512MiB     4.93%
+vin-day28-prometheus-1        73.32MiB / 384MiB     0.00%
+vin-day28-qdrant-1            42.59MiB / 384MiB     0.26%
+vin-day28-redis-1             11.91MiB / 192MiB     0.38%
+vin-day28-research-agent-1    26.46MiB / 384MiB     0.18%
+vin-day28-sandbox-runner-1    24.89MiB / 384MiB     0.20%
+
+Kết thúc: 2026-12-15T14:53:45Z
+== Tổng: PASS=5 FAIL=0

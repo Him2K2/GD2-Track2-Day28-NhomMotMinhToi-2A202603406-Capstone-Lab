@@ -13,6 +13,8 @@ profiles_for() {
     cp4|tools) echo "--profile serve --profile llm --profile tools" ;;
     cp5|agent) echo "--profile serve --profile llm --profile tools --profile agent" ;;
     cp6|obs) echo "--profile serve --profile llm --profile tools --profile agent --profile obs" ;;
+    cp6full|full|all) echo "--profile cdc --profile lake --profile llm --profile tools --profile agent --profile obs" ;;
+    lite) echo "--profile serve --profile llm --profile tools --profile agent --profile obs" ;;
     *) echo "unknown stage: $1" >&2; return 1 ;;
   esac
 }
