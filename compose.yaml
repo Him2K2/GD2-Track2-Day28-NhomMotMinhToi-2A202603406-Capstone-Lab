@@ -1,0 +1,157 @@
+# Compose project vin-day28. Chia theo profile để chạy được trên máy RAM thấp:
+#   (không profile) postgres, minio, minio-init, qdrant : nền dùng chung mọi chặng
+#   llm   : embedding (TEI, thay vLLM để tiết kiệm RAM), litellm
+# Các chặng sau sẽ thêm profile data / agents / obs.
+name: vin-day28
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "2" }
+
+networks:
+  core-net: {}
+  agents-net: {}
+  models:
+    internal: true   # embedding không có đường ra Internet, chỉ LiteLLM vào được
+
+volumes:
+  pg-data: {}
+  minio-data: {}
+  qdrant-data: {}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    command: >
+      postgres -c wal_level=logical -c max_replication_slots=4 -c max_wal_senders=4
+               -c shared_buffers=128MB -c max_connections=100
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?run scripts/init-env.sh}
+      POSTGRES_DB: capstone
+      CDC_PASSWORD: ${CDC_PASSWORD}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [core-net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d capstone"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    logging: *logging
+    restart: unless-stopped
+
+  minio:
+    # MinIO đã ngừng phát hành image chính thức (Docker Hub/quay.io): dùng bản fork cộng đồng Pigsty, ghim phiên bản
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run scripts/init-env.sh}
+    volumes: [minio-data:/data]
+    ports:
+      - "127.0.0.1:28103:9000"
+      - "127.0.0.1:28104:9001"
+    networks: [core-net]
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    logging: *logging
+    restart: unless-stopped
+
+  minio-init:   # chạy 1 lần: tạo 3 bucket (idempotent)
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z   # image server có sẵn mc
+    depends_on: { minio: { condition: service_healthy } }
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        mc alias set local http://minio:9000 minioadmin "$$MINIO_ROOT_PASSWORD" >/dev/null
+        for b in lake artifacts langfuse; do mc mb --ignore-existing local/$$b; done
+        mc ls local
+    networks: [core-net]
+    mem_limit: 128m
+    restart: "no"
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?run scripts/init-env.sh}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes: [qdrant-data:/qdrant/storage]
+    ports: ["127.0.0.1:28107:6333"]
+    networks: [core-net, agents-net]
+    mem_limit: 384m
+    healthcheck:   # image không có curl: dùng bash /dev/tcp
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    logging: *logging
+    restart: unless-stopped
+
+  # Thay vllm-embedding (~3,5 GiB) bằng Text Embeddings Inference CPU (~0,5 GiB): cùng giao thức
+  # OpenAI /v1/embeddings, cùng mô hình 384 chiều, cùng alias `embed` trong LiteLLM (đặc tả cho phép).
+  embedding:
+    profiles: [llm]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    command: >
+      --model-id /models/paraphrase-multilingual-MiniLM-L12-v2
+      --max-batch-tokens 4096 --max-client-batch-size 32 --port 80
+      --tokenization-workers 2
+    # mặc định 1 worker/CPU (12) -> mỗi worker giữ 1 tokenizer XLM-R, vượt mem_limit và chết im lặng (exit 0)
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes: ["./models:/models:ro"]
+    networks: [models]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:80/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    logging: *logging
+    restart: unless-stopped
+
+  litellm:
+    profiles: [llm]
+    image: ghcr.io/berriai/litellm:v1.111.0
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file:
+      - path: .llm.env      # LLM_API_KEY, LLM_MODEL: chỉ LiteLLM đọc
+        required: false
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?run scripts/init-env.sh}
+      # connect_timeout cao: máy yếu, Prisma mặc định 5 s -> P1001 khi CPU bận lúc khởi động
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@postgres:5432/litellm?connect_timeout=60&pool_timeout=60
+      STORE_MODEL_IN_DB: "False"
+      LITELLM_LOG: "ERROR"
+    volumes: ["./litellm/config.yaml:/app/config.yaml:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      embedding: { condition: service_healthy }
+    ports: ["127.0.0.1:28108:4000"]
+    networks: [core-net, agents-net, models]
+    mem_limit: 1200m
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:4000/health/liveliness')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    logging: *logging
+    restart: unless-stopped

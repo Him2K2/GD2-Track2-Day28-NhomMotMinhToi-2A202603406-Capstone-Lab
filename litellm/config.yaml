@@ -1,0 +1,29 @@
+# Khóa và tên model lấy từ biến môi trường (.llm.env), KHÔNG ghi vào YAML.
+model_list:
+  - model_name: llm
+    litellm_params:
+      model: os.environ/LLM_MODEL          # vd. openrouter/anthropic/claude-haiku-4.5
+      api_key: os.environ/LLM_API_KEY
+      max_tokens: 2048
+    model_info:                            # giá tham chiếu hạng Haiku (USD/token) để spend luôn có số
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+
+  - model_name: embed
+    litellm_params:
+      model: openai/embed
+      api_base: http://embedding:80/v1     # TEI trên mạng nội bộ `models`
+      api_key: "local-no-key"
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+litellm_settings:
+  callbacks: ["prometheus"]
+  drop_params: true
+  request_timeout: 120
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
