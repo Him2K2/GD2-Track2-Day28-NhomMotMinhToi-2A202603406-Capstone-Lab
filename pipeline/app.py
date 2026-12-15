@@ -28,6 +28,7 @@ import lake
 
 log = logging.getLogger("pipeline")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logging.getLogger("kafka").setLevel(logging.WARNING)
 
 PIPELINE_TOKEN = os.environ["PIPELINE_TOKEN"]
 KAFKA = os.environ.get("KAFKA_BOOTSTRAP", "kafka:9092")
@@ -266,19 +267,18 @@ def step_publish(run_id: str) -> dict:
     v = lake.version("gold/account_facts")
     facts = lake.read("gold/account_facts", version=v).to_pylist()
     published_at = dt.datetime.now(dt.timezone.utc)
-    with psycopg.connect(PG_DSN) as conn, conn.cursor() as cur:   # MỘT transaction
-        cur.execute("CREATE TEMP TABLE _f (LIKE serving.account_features) ON COMMIT DROP")
-        with cur.copy("COPY _f (account_id, display_name, region, segment, credit_vnd, confirmed_orders, confirmed_total_vnd, "
-                      "open_requests, gold_version, published_at) FROM STDIN") as cp:
-            for f in facts:
-                cp.write_row((f["account_id"], f["display_name"], f["region"], f["segment"], f["credit_vnd"], f["confirmed_orders"],
-                              f["confirmed_total_vnd"], f["open_requests"], v, published_at))
-        cur.execute("""INSERT INTO serving.account_features SELECT * FROM _f
-                       ON CONFLICT (account_id) DO UPDATE SET display_name=EXCLUDED.display_name, region=EXCLUDED.region,
-                         segment=EXCLUDED.segment, credit_vnd=EXCLUDED.credit_vnd, confirmed_orders=EXCLUDED.confirmed_orders,
-                         confirmed_total_vnd=EXCLUDED.confirmed_total_vnd, open_requests=EXCLUDED.open_requests,
-                         gold_version=EXCLUDED.gold_version, published_at=EXCLUDED.published_at""")
-        cur.execute("DELETE FROM serving.account_features s WHERE NOT EXISTS (SELECT 1 FROM _f WHERE _f.account_id = s.account_id)")
+    # MỘT transaction; vai trò ingest không có quyền TEMP -> upsert trực tiếp + xóa khách không còn trong Gold
+    with psycopg.connect(PG_DSN) as conn, conn.cursor() as cur:
+        cur.executemany("""INSERT INTO serving.account_features (account_id, display_name, region, segment, credit_vnd,
+                             confirmed_orders, confirmed_total_vnd, open_requests, gold_version, published_at)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                           ON CONFLICT (account_id) DO UPDATE SET display_name=EXCLUDED.display_name, region=EXCLUDED.region,
+                             segment=EXCLUDED.segment, credit_vnd=EXCLUDED.credit_vnd, confirmed_orders=EXCLUDED.confirmed_orders,
+                             confirmed_total_vnd=EXCLUDED.confirmed_total_vnd, open_requests=EXCLUDED.open_requests,
+                             gold_version=EXCLUDED.gold_version, published_at=EXCLUDED.published_at""",
+                        [(f["account_id"], f["display_name"], f["region"], f["segment"], f["credit_vnd"], f["confirmed_orders"],
+                          f["confirmed_total_vnd"], f["open_requests"], v, published_at) for f in facts])
+        cur.execute("DELETE FROM serving.account_features WHERE account_id <> ALL(%s)", [[f["account_id"] for f in facts]])
         deleted = cur.rowcount
     bstate = lake.get_json("manifests/bronze_state.json", {}) or {}
     manifest = {"gold_version": v, "region_summary_version": lake.version("gold/region_summary"),
